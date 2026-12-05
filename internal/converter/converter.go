@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/easypub/go-easypub/internal/config"
-	"github.com/easypub/go-easypub/internal/css"
-	"github.com/easypub/go-easypub/internal/epub"
-	"github.com/easypub/go-easypub/internal/mobi"
-	"github.com/easypub/go-easypub/internal/txt"
+	"github.com/buglyz/easypub-mygo/internal/config"
+	"github.com/buglyz/easypub-mygo/internal/css"
+	"github.com/buglyz/easypub-mygo/internal/epub"
+	"github.com/buglyz/easypub-mygo/internal/mobi"
+	"github.com/buglyz/easypub-mygo/internal/txt"
 )
 
 // InputError 表示用户输入参数/正则/编码等问题导致的错误，

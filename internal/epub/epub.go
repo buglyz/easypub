@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/easypub/go-easypub/internal/txt"
+	"github.com/buglyz/easypub-mygo/internal/txt"
 )
 
 // Book 是待生成的 EPUB 元数据与章节。

@@ -12,8 +12,9 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 
-	"github.com/easypub/go-easypub/internal/converter"
+	"github.com/buglyz/easypub-mygo/internal/converter"
 )
 
 // Options 描述一次批量转换。
@@ -38,6 +39,8 @@ type Options struct {
 	Exts []string
 	// Jobs 并发转换数；<=1 为单线程顺序执行，>1 使用有界 worker pool 并发执行。
 	Jobs int
+	// OnProgress 可选的逐文件完成回调（并发安全串行调用）。
+	OnProgress func(done, total int, res Result)
 }
 
 // Result 记录单个文件的转换结果。
@@ -105,6 +108,18 @@ func RunContext(ctx context.Context, opt Options) ([]Result, error) {
 	}
 
 	results := make([]Result, len(files))
+	var completed atomic.Int64
+	var progressMu sync.Mutex
+	notifyProgress := func(res Result) {
+		if opt.OnProgress == nil {
+			return
+		}
+		done := int(completed.Add(1))
+		progressMu.Lock()
+		opt.OnProgress(done, len(files), res)
+		progressMu.Unlock()
+	}
+
 	processOne := func(idx int, name string) {
 		inPath := filepath.Join(opt.InputDir, name)
 		stem := strings.TrimSuffix(name, filepath.Ext(name))
@@ -114,12 +129,14 @@ func RunContext(ctx context.Context, opt Options) ([]Result, error) {
 		if err := ctx.Err(); err != nil {
 			res.Err = err
 			results[idx] = res
+			notifyProgress(res)
 			return
 		}
 		if opt.SkipExisting {
 			if _, err := os.Stat(outPath); err == nil {
 				res.Err = ErrSkipped
 				results[idx] = res
+				notifyProgress(res)
 				return
 			}
 		}
@@ -142,6 +159,7 @@ func RunContext(ctx context.Context, opt Options) ([]Result, error) {
 			res.Chapters = cr.ChapterCount
 		}
 		results[idx] = res
+		notifyProgress(res)
 	}
 
 	workers := opt.Jobs

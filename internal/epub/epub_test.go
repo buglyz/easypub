@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/easypub/go-easypub/internal/css"
-	"github.com/easypub/go-easypub/internal/txt"
+	"github.com/buglyz/easypub-mygo/internal/css"
+	"github.com/buglyz/easypub-mygo/internal/txt"
 )
 
 func mustParse(t *testing.T, text string, opt txt.Options) []txt.Chapter {

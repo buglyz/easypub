@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-desktop:
-    name: Build Desktop (windows/amd64)
+    name: Build Desktop (MyGo Native / windows-amd64)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,28 +21,18 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: desktop/frontend/package-lock.json
-
-      - name: Build Frontend
-        working-directory: desktop/frontend
-        run: |
-          npm ci
-          npm run build
-
       - name: Test & Build Desktop EXE
-        working-directory: desktop
         shell: bash
+        env:
+          CGO_ENABLED: "0"
+          GOOS: windows
+          GOARCH: amd64
         run: |
-          mkdir -p ../dist
-          go test ./... -count=1
-          go build -trimpath -tags "desktop,production" \
+          mkdir -p dist
+          go test ./internal/desktop/... -count=1
+          go build -trimpath \
             -ldflags "-s -w -H windowsgui -X main.version=${GITHUB_REF_NAME}" \
-            -o ../dist/easypub-desktop-windows-amd64.exe .
+            -o dist/easypub-desktop-windows-amd64.exe ./cmd/easypub-desktop
 
       - name: Upload Desktop Artifact
         uses: actions/upload-artifact@v4

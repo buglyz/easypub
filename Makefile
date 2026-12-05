@@ -1,4 +1,4 @@
-# Makefile for go-easypub
+# Makefile for easypub-mygo
 # 用法:
 #   make            # 默认构建当前平台二进制到 bin/
 #   make all        # 构建 linux/windows/darwin 五平台到 dist/
@@ -31,12 +31,11 @@ windows:
 	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/easypub-windows-amd64.exe $(PKG)
 	@echo "==> Windows 二进制已构建至 dist/"
 
-# 构建 Windows 现代桌面端 (Wails v2 + Vue 3，需在 Windows 主机执行)
+# 构建现代原生桌面端 (MyGo + Onevra Native UI，纯 Go 无 cgo、零 WebView/Node 依赖)
 desktop:
 	@mkdir -p dist
-	cd desktop/frontend && npm install && npm run build
-	cd desktop && go build -trimpath -tags "desktop,production" -ldflags "-s -w -H windowsgui -X main.version=$(VERSION)" -o ../dist/easypub-desktop-windows-amd64.exe .
-	@echo "==> Windows 桌面客户端已构建至 dist/easypub-desktop-windows-amd64.exe"
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$(VERSION)" -o dist/easypub-desktop-windows-amd64.exe ./cmd/easypub-desktop
+	@echo "==> Windows 原生桌面客户端已构建至 dist/easypub-desktop-windows-amd64.exe"
 
 darwin:
 	@mkdir -p dist
