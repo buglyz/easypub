@@ -56,9 +56,7 @@ func (s *Service) ConvertCurrent(ctx context.Context, req ConvertRequest) (*Conv
 		CoverImagePath:    strings.TrimSpace(req.CoverImagePath),
 		ChaptersOverride:  chaptersOverride,
 		TXTOverrides:      &txtOpt,
-		KindleGenExe:      strings.TrimSpace(req.Advanced.KindleGenExe),
 		KindleGenCompress: req.Advanced.KindleGenCompress,
-		KindleGenOption:   strings.TrimSpace(req.Advanced.KindleGenOption),
 		CSSOverrides: &converter.CSSOverrides{
 			LineHeight:   req.Style.LineHeight,
 			FontSize:     req.Style.FontSize,

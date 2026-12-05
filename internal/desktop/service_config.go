@@ -146,9 +146,7 @@ func defaultConfig(workDir string) Config {
 			EnableMobi:        false,
 			OutputToSrc:       true,
 			OutputFolder:      "",
-			KindleGenExe:      "kindlegen_v2.9.exe",
 			KindleGenCompress: 1,
-			KindleGenOption:   "",
 			AlwaysOnTop:       false,
 		},
 		Presets: PresetConfig{
@@ -244,11 +242,7 @@ func applyRootToConfig(out *Config, root *config.Root) {
 	out.Advanced.OutputFolder = strings.TrimSpace(r.OutputFolder)
 	out.Advanced.OutputToSrc = adv.OutputToSrc == 1 || out.Advanced.OutputFolder == ""
 	out.Advanced.EnableMobi = adv.OutputFormat == 2
-	if strings.TrimSpace(adv.KindleGenExe) != "" {
-		out.Advanced.KindleGenExe = strings.TrimSpace(adv.KindleGenExe)
-	}
 	out.Advanced.KindleGenCompress = adv.KindleGenCompress
-	out.Advanced.KindleGenOption = strings.TrimSpace(adv.KindleGenOption)
 	out.Advanced.AlwaysOnTop = adv.AlwaysOnTop == 1
 }
 
@@ -300,9 +294,7 @@ func applyConfigToRoot(root *config.Root, cfg Config) {
 	} else {
 		root.Advanced.OutputFormat = 1
 	}
-	root.Advanced.KindleGenExe = cfg.Advanced.KindleGenExe
 	root.Advanced.KindleGenCompress = cfg.Advanced.KindleGenCompress
-	root.Advanced.KindleGenOption = cfg.Advanced.KindleGenOption
 	root.Advanced.AlwaysOnTop = boolToInt(cfg.Advanced.AlwaysOnTop)
 }
 

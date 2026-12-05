@@ -100,7 +100,6 @@ func (w *Workspace) StartBatchAsync() {
 		FontIndex:    w.Cfg.Style.FontIndex,
 		ConfigPath:   w.Cfg.ConfigPath,
 		EReadersPath: w.Cfg.EReadersPath,
-		Advanced:     w.Cfg.Advanced,
 	}
 	w.Batch = BatchProgress{
 		Running:   true,

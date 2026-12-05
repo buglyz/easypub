@@ -34,9 +34,7 @@ type AdvancedConfig struct {
 	EnableMobi        bool
 	OutputToSrc       bool
 	OutputFolder      string
-	KindleGenExe      string
 	KindleGenCompress int // 0/1/2
-	KindleGenOption   string
 	AlwaysOnTop       bool
 }
 
@@ -106,7 +104,6 @@ type CoverInfo struct {
 	Name  string
 	Image image.Image
 	Raw   []byte
-	MIME  string
 }
 
 // ConvertRequest 是桌面端单本转换请求。
@@ -141,7 +138,6 @@ type BatchRequest struct {
 	FontIndex    int
 	ConfigPath   string
 	EReadersPath string
-	Advanced     AdvancedConfig
 }
 
 // BatchItemResult 是批量模式单文件结果。

@@ -5,7 +5,45 @@ import (
 	"fmt"
 )
 
-// decompressHuffDic 标准 Kindle HUFF/CDIC 解码器（供单元测试与往返验证）。
+// decompressPalmDOC 解压 PalmDOC LZ77 字节流（仅供往返单元测试校验）。
+func decompressPalmDOC(src []byte) ([]byte, error) {
+	out := make([]byte, 0, len(src)*2)
+	for i := 0; i < len(src); {
+		c := src[i]
+		i++
+		switch {
+		case c == 0x00 || (c >= 0x09 && c <= 0x7F):
+			out = append(out, c)
+		case c >= 0x01 && c <= 0x08:
+			n := int(c)
+			if i+n > len(src) {
+				return nil, fmt.Errorf("PalmDOC 字面量序列越界: need %d, left %d", n, len(src)-i)
+			}
+			out = append(out, src[i:i+n]...)
+			i += n
+		case c >= 0x80 && c <= 0xBF:
+			if i >= len(src) {
+				return nil, fmt.Errorf("PalmDOC 回溯对截断")
+			}
+			b1 := src[i]
+			i++
+			v := (uint16(c)<<8 | uint16(b1)) & 0x3FFF
+			dist := int(v >> 3)
+			length := int(v&7) + 3
+			if dist == 0 || dist > len(out) {
+				return nil, fmt.Errorf("PalmDOC 回溯距离非法: dist=%d out=%d", dist, len(out))
+			}
+			for k := 0; k < length; k++ {
+				out = append(out, out[len(out)-dist])
+			}
+		default:
+			out = append(out, ' ', c^0x80)
+		}
+	}
+	return out, nil
+}
+
+// decompressHuffDic 标准 Kindle HUFF/CDIC 解码器（仅供往返单元测试校验）。
 func decompressHuffDic(huff []byte, cdics [][]byte, src []byte) ([]byte, error) {
 	if len(huff) < 1304 || string(huff[:4]) != "HUFF" {
 		return nil, fmt.Errorf("无效的 HUFF 记录")

@@ -48,9 +48,6 @@ func NewService(version, workDir string) *Service {
 // Version 返回版本号。
 func (s *Service) Version() string { return s.version }
 
-// WorkDir 返回工作目录。
-func (s *Service) WorkDir() string { return s.workDir }
-
 // LoadCoverPreview 读取并校验封面图片，并尽量解码为 image.Image 供 Native UI 渲染。
 func (s *Service) LoadCoverPreview(path string) (*CoverInfo, error) {
 	if path == "" {
@@ -63,8 +60,7 @@ func (s *Service) LoadCoverPreview(path string) (*CoverInfo, error) {
 	if len(data) > 20<<20 {
 		return nil, fmt.Errorf("封面图片超过 20 MB 限制")
 	}
-	_, mime, ok := epub.DetectImageType(data)
-	if !ok {
+	if _, _, ok := epub.DetectImageType(data); !ok {
 		return nil, fmt.Errorf("不支持的图片格式（仅支持 JPG/PNG/GIF/WebP）")
 	}
 	img, _, _ := image.Decode(bytes.NewReader(data))
@@ -73,7 +69,6 @@ func (s *Service) LoadCoverPreview(path string) (*CoverInfo, error) {
 		Name:  filepath.Base(path),
 		Image: img,
 		Raw:   data,
-		MIME:  mime,
 	}, nil
 }
 

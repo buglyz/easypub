@@ -9,12 +9,11 @@ import (
 
 // flattenedBook 保存扁平化后的 MOBI HTML 字节流、精确目录偏移与有序图片列表。
 type flattenedBook struct {
-	HTML         []byte
-	NCXEntries   []ncxIndexEntry
-	Images       [][]byte // 有序图片（若存在封面图，则 Images[0] 为封面图）
-	HasCoverImg  bool
-	TOCOffset    int // guide toc 偏移，-1 表示无
-	TextOffset   int // guide text 偏移（阅读起始位置）
+	HTML        []byte
+	NCXEntries  []ncxIndexEntry
+	Images      [][]byte // 有序图片（若存在封面图，则 Images[0] 为封面图）
+	HasCoverImg bool
+	TextOffset  int // guide text 偏移（阅读起始位置）
 }
 
 type ncxIndexEntry struct {
@@ -257,17 +256,11 @@ func flattenBookToMOBIHTML(book *epubBook) *flattenedBook {
 		}
 	}
 
-	tocOff := -1
-	if tocPH != "" {
-		tocOff = resolveOffset(tocTarget)
-	}
-
 	return &flattenedBook{
 		HTML:        []byte(rawHTML),
 		NCXEntries:  ncxEntries,
 		Images:      orderedImages,
 		HasCoverImg: hasCover,
-		TOCOffset:   tocOff,
 		TextOffset:  resolveOffset(textTarget),
 	}
 }

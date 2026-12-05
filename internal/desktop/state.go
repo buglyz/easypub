@@ -40,7 +40,6 @@ type Workspace struct {
 	Chapters       []ChapterItem
 	SelectedChapID int
 	Preview        *ChapterPreview
-	PreviewRawMode bool // false=排版预览, true=原始行号
 
 	// 页面路由 ("overview" | "chapters" | "style" | "batch" | "settings")
 	ActivePage string
