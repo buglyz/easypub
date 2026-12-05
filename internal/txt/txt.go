@@ -15,7 +15,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/buglyz/easypub-mygo/internal/util"
+	"github.com/buglyz/easypub/internal/util"
 )
 
 // Chapter 是切分后的一章。

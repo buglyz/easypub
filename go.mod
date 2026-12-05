@@ -1,4 +1,4 @@
-module github.com/buglyz/easypub-mygo
+module github.com/buglyz/easypub
 
 go 1.27.3
 

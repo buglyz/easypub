@@ -24,8 +24,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/buglyz/easypub-mygo/internal/converter"
-	"github.com/buglyz/easypub-mygo/internal/txt"
+	"github.com/buglyz/easypub/internal/converter"
+	"github.com/buglyz/easypub/internal/txt"
 )
 
 //go:embed static/*

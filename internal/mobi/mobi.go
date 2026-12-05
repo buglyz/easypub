@@ -1,7 +1,5 @@
-// Package mobi 调用本机 kindlegen 将 EPUB 转为 MOBI。
-//
-// kindlegen 是亚马逊官方工具(已停止维护)，本包不重写其内部实现，
-// 只负责定位可执行文件、构造命令行、捕获输出与退出码。
+// Package mobi 提供纯 Go 原生 EPUB → MOBI 转换引擎（默认内置，零外部依赖，全平台可用），
+// 同时保留可选调用本机外部 kindlegen 二进制文件的兼容模式。
 package mobi
 
 import (
@@ -17,27 +15,71 @@ import (
 	"unicode"
 )
 
-// Options 控制 kindlegen 调用。
+// Options 控制 MOBI 转换行为。
 type Options struct {
-	// ExeName kindlegen 可执行文件名(如 "kindlegen_v2.9.exe")。
-	ExeName string
-	// SearchDirs 查找 ExeName 的目录列表(如 ["bin", 输入同目录, PATH])。
-	SearchDirs []string
-	// Compress 是否启用 -c0/-c1/-c2 压缩(对应 kindlegencompress: 0/1/2)。
+	// Compress 压缩级别：0=不压缩(-c0)、1=PalmDOC LZ77(-c1，默认)、2=HUFF/CDIC(-c2)。
 	Compress int
-	// ExtraOptions 透传给 kindlegen 的附加参数(空白切分；含引号语义的复杂参数请避免)。
+	// UseExternal 为 true 时改用外部 kindlegen 可执行文件（默认 false，直接使用纯 Go 内置引擎）。
+	UseExternal bool
+	// ExeName 外部 kindlegen 可执行文件名（仅 UseExternal=true 时使用）。
+	ExeName string
+	// SearchDirs 外部 kindlegen 查找目录列表。
+	SearchDirs []string
+	// ExtraOptions 透传给外部 kindlegen 的附加参数。
 	ExtraOptions string
-	// Quiet 为 true 时丢弃 kindlegen 的 stdout/stderr。
+	// Quiet 为 true 时抑制外部进程输出。
 	Quiet bool
 }
 
-// FindExe 返回 kindlegen 完整路径，找不到时返回错误。
+// ConvertBuiltin 使用纯 Go 内置引擎将 epubPath 转换为同目录同名 .mobi 文件。
+// compress: 0=无压缩, 1=PalmDOC LZ77, 2=HUFF/CDIC。
+func ConvertBuiltin(ctx context.Context, compress int, epubPath string) (string, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	book, err := readEPUB(epubPath)
+	if err != nil {
+		return "", err
+	}
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	flat := flattenBookToMOBIHTML(book)
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	outPath := mobiPathFor(epubPath)
+	if err := buildMOBIFile(book, flat, compress, outPath); err != nil {
+		return "", err
+	}
+	return outPath, nil
+}
+
+// Convert 将 epubPath 转换为同目录同名 .mobi（默认走纯 Go 内置引擎）。
+func Convert(opt Options, baseDir, epubPath string) (string, error) {
+	return ConvertContext(context.Background(), opt, baseDir, epubPath)
+}
+
+// ConvertContext 同 Convert，支持通过 ctx 取消转换。
+func ConvertContext(ctx context.Context, opt Options, baseDir, epubPath string) (string, error) {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if !opt.UseExternal {
+		return ConvertBuiltin(ctx, opt.Compress, epubPath)
+	}
+	return convertExternal(ctx, opt, baseDir, epubPath)
+}
+
+// FindExe 返回外部 kindlegen 完整路径，找不到时返回错误。
 func FindExe(opt Options, baseDir string) (string, error) {
 	name := opt.ExeName
 	if name == "" {
 		name = "kindlegen"
 	}
-	// 1. 显式搜索目录。
 	for _, d := range opt.SearchDirs {
 		if d == "" {
 			continue
@@ -50,15 +92,12 @@ func FindExe(opt Options, baseDir string) (string, error) {
 			return p, nil
 		}
 	}
-	// 2. baseDir 本身。
 	if p := filepath.Join(baseDir, name); fileExists(p) {
 		return p, nil
 	}
-	// 3. PATH。
 	if p, err := exec.LookPath(name); err == nil {
 		return p, nil
 	}
-	// 4. 兼容：去 .exe 后缀/加 .exe 后缀再试。
 	alt := strings.TrimSuffix(name, ".exe")
 	for _, suffix := range []string{".exe", ""} {
 		candidate := alt + suffix
@@ -69,26 +108,18 @@ func FindExe(opt Options, baseDir string) (string, error) {
 			return p, nil
 		}
 	}
-	return "", fmt.Errorf("kindlegen 未找到: %s (请在 bin/ 放置该可执行文件，或安装到 PATH)", name)
+	return "", fmt.Errorf("kindlegen 未找到: %s", name)
 }
 
-// Convert 调用 kindlegen 把 epubPath 转成 mobi。
-// 输出文件路径与 epubPath 同目录、同主名、扩展名 .mobi。
-func Convert(opt Options, baseDir, epubPath string) (string, error) {
-	return ConvertContext(context.Background(), opt, baseDir, epubPath)
-}
-
-// ConvertContext 同 Convert，但支持通过 ctx 取消正在运行的 kindlegen 进程。
-func ConvertContext(ctx context.Context, opt Options, baseDir, epubPath string) (string, error) {
-	if ctx == nil {
-		ctx = context.Background()
-	}
+func convertExternal(ctx context.Context, opt Options, baseDir, epubPath string) (string, error) {
 	exePath, err := FindExe(opt, baseDir)
 	if err != nil {
 		return "", err
 	}
 	args := []string{epubPath}
 	switch opt.Compress {
+	case 0:
+		args = append(args, "-c0")
 	case 1:
 		args = append(args, "-c1")
 	case 2:
@@ -101,7 +132,6 @@ func ConvertContext(ctx context.Context, opt Options, baseDir, epubPath string) 
 		}
 		args = append(args, extra...)
 	}
-	// 超时保护，避免 kindlegen 卡死占满工作线程；同时响应上游取消信号。
 	runCtx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(runCtx, exePath, args...)
@@ -116,7 +146,6 @@ func ConvertContext(ctx context.Context, opt Options, baseDir, epubPath string) 
 	if err := cmd.Run(); err != nil {
 		var exitErr *exec.ExitError
 		if errors.As(err, &exitErr) {
-			// kindlegen 对非致命警告也会非零退出，仍可能生成 mobi。
 			mobiPath := mobiPathFor(epubPath)
 			if fileExistsNonEmpty(mobiPath) {
 				return mobiPath, nil
@@ -131,8 +160,6 @@ func ConvertContext(ctx context.Context, opt Options, baseDir, epubPath string) 
 	return mobiPath, nil
 }
 
-// splitExtraOptions 按空白切分附加参数，拒绝 shell 元字符以防注入。
-// exec.Command 不经 shell，但拒绝 `;|&$`<>` 等可降低误用/配置污染风险。
 func splitExtraOptions(s string) ([]string, error) {
 	for _, r := range s {
 		if strings.ContainsRune(";|&$`<>(){}", r) || r == '\n' || r == '\r' {
@@ -156,16 +183,40 @@ func mobiPathFor(epubPath string) string {
 
 func fileExists(p string) bool {
 	info, err := os.Stat(p)
-	if err != nil {
-		return false
-	}
-	return !info.IsDir()
+	return err == nil && !info.IsDir()
 }
 
 func fileExistsNonEmpty(p string) bool {
 	info, err := os.Stat(p)
-	if err != nil {
-		return false
+	return err == nil && !info.IsDir() && info.Size() > 0
+}
+
+func writeFileAtomic(dst string, data []byte) error {
+	dir := filepath.Dir(dst)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
 	}
-	return !info.IsDir() && info.Size() > 0
+	tmp, err := os.CreateTemp(dir, ".easypub-mobi-*.tmp")
+	if err != nil {
+		return fmt.Errorf("创建 MOBI 临时文件失败: %w", err)
+	}
+	tmpPath := tmp.Name()
+	ok := false
+	defer func() {
+		if !ok {
+			_ = os.Remove(tmpPath)
+		}
+	}()
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return fmt.Errorf("写入 MOBI 失败: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmpPath, dst); err != nil {
+		return fmt.Errorf("落盘 MOBI 失败: %w", err)
+	}
+	ok = true
+	return nil
 }

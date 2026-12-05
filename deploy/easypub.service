@@ -16,7 +16,7 @@
 
 [Unit]
 Description=EasyPub TXT to EPUB converter WebUI
-Documentation=https://github.com/buglyz/easypub-mygo
+Documentation=https://github.com/buglyz/easypub
 After=network-online.target
 Wants=network-online.target
 

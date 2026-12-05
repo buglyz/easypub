@@ -32,7 +32,7 @@ FROM gcr.io/distroless/static-debian12:nonroot
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="easypub" \
       org.opencontainers.image.description="TXT to EPUB converter with built-in WebUI" \
-      org.opencontainers.image.source="https://github.com/buglyz/easypub-mygo" \
+      org.opencontainers.image.source="https://github.com/buglyz/easypub" \
       org.opencontainers.image.version="${VERSION}"
 
 WORKDIR /data

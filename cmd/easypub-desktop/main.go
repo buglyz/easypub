@@ -4,7 +4,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/buglyz/easypub-mygo/internal/desktop"
+	"github.com/buglyz/easypub/internal/desktop"
 	"github.com/egoist/mygo"
 	"github.com/oneo-me/onevra/source/components"
 	"github.com/oneo-me/onevra/source/shells/sidebar"

@@ -50,35 +50,23 @@ func (a *AppUI) viewSettingsPage(c *ui.Context) {
 					}
 				})
 
-				// 卡片 2：MOBI / KindleGen
+				// 卡片 2：MOBI 输出（纯 Go 内置引擎）
 				ui.Column(c).FillWidth().Padding(20).Gap(12).
 					Background(th.Surface).Border(1, th.Border).Radius(12).Children(func() {
-					sectionLabel(c, "MOBI 生成（外部 KindleGen）")
+					sectionLabel(c, "MOBI 生成（内置纯 Go 引擎，免安装 KindleGen）")
 
-					if components.Switch(c, &adv.EnableMobi, "生成 EPUB 后自动调用 KindleGen 生成 MOBI").Changed() {
+					if components.Switch(c, &adv.EnableMobi, "生成 EPUB 后自动输出 MOBI（支持全平台/ARM）").Changed() {
 						dirty = true
 					}
 
 					if adv.EnableMobi {
-						fieldRow(c, "KindleGen 可执行文件路径", func() {
-							ui.Row(c).FillWidth().Gap(8).Children(func() {
-								box := components.TextBox(c, &adv.KindleGenExe, components.TextBoxOptions{}).Grow(1).Shrink(1)
-								if box.Changed() {
-									dirty = true
-								}
-								if components.Button(c, "浏览", components.ButtonOutline).Height(32).FontSize(12).Clicked() {
-									a.pickKindleGenAsync()
-								}
-							})
-						})
-
 						ui.Row(c).FillWidth().Gap(14).Children(func() {
-							ui.Column(c).Width(200).Gap(5).Children(func() {
-								ui.Text(c, "压缩级别").FontSize(12).TextColor(th.Text)
+							ui.Column(c).Width(240).Gap(5).Children(func() {
+								ui.Text(c, "压缩算法").FontSize(12).TextColor(th.Text)
 								compOpts := []components.NativeSelectOption[int]{
-									{Value: 0, Label: "无压缩 (-c0)"},
-									{Value: 1, Label: "标准压缩 (-c1)"},
-									{Value: 2, Label: "高压缩 (-c2)"},
+									{Value: 0, Label: "不压缩 (-c0)"},
+									{Value: 1, Label: "PalmDOC LZ77 标准压缩 (-c1)"},
+									{Value: 2, Label: "HUFF/CDIC 高压缩 (-c2)"},
 								}
 								sel := components.NativeSelect(c, &adv.KindleGenCompress, compOpts)
 								sel.Trigger.FillWidth()
@@ -87,10 +75,9 @@ func (a *AppUI) viewSettingsPage(c *ui.Context) {
 								}
 							})
 							ui.Column(c).Grow(1).Shrink(1).Gap(5).Children(func() {
-								ui.Text(c, "附加命令行参数").FontSize(12).TextColor(th.Text)
-								if components.TextBox(c, &adv.KindleGenOption, components.TextBoxOptions{}).FillWidth().Placeholder("选填").Changed() {
-									dirty = true
-								}
+								ui.Text(c, "兼容说明").FontSize(12).TextColor(th.Text)
+								ui.Text(c, "内置标准 MOBI6 引擎（含 NCX 目录索引与封面 JPEG 转码），无需外部 kindlegen.exe。").
+									FontSize(11.5).TextColor(th.TextMuted).PaddingTop(6)
 							})
 						})
 					}

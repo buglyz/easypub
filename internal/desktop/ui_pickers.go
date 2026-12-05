@@ -88,22 +88,3 @@ func (a *AppUI) pickConfigFileAsync() {
 		a.WS.SetToast("已加载配置: "+filepath.Base(paths[0]), false)
 	}()
 }
-
-func (a *AppUI) pickKindleGenAsync() {
-	go func() {
-		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
-			Parent: a.Win,
-			Title:  "选择 kindlegen 可执行文件",
-			Filters: []mygo.FileFilter{
-				{Name: "可执行文件", Extensions: []string{"exe"}},
-			},
-		})
-		if err != nil || len(paths) == 0 {
-			return
-		}
-		a.WS.Lock()
-		a.WS.Cfg.Advanced.KindleGenExe = paths[0]
-		a.WS.Unlock()
-		a.WS.SetToast("已指定 KindleGen: "+filepath.Base(paths[0]), false)
-	}()
-}

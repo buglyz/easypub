@@ -1,8 +1,8 @@
-# easypub-mygo
+# easypub
 
-![CI](https://github.com/buglyz/easypub-mygo/actions/workflows/ci.yml/badge.svg)
-![Release](https://github.com/buglyz/easypub-mygo/actions/workflows/release.yml/badge.svg)
-![Docker](https://github.com/buglyz/easypub-mygo/actions/workflows/docker.yml/badge.svg)
+![CI](https://github.com/buglyz/easypub/actions/workflows/ci.yml/badge.svg)
+![Release](https://github.com/buglyz/easypub/actions/workflows/release.yml/badge.svg)
+![Docker](https://github.com/buglyz/easypub/actions/workflows/docker.yml/badge.svg)
 
 将 TXT 转换为 EPUB 2.0 的现代工具，用 Go 重写自经典工具 [EasyPub](http://sourceforge.net/projects/easypub/)（v1.50），桌面端基于 **[MyGo](https://github.com/egoist/mygo) + [Onevra](https://github.com/oneo-me/onevra)** 纯 Go GPU 原生渲染打造。
 
@@ -33,7 +33,7 @@
 - **编码自动探测**：UTF-8（含/无 BOM）、UTF-16（BE/LE）、GBK、GB18030、Big5
 - **中文排版 CSS（老牛样式）**：可调行高、字号、段前距、首行缩进、段落对齐，保留段落首行全角空格缩进，支持空行去除与段间加空行
 - **原版配置兼容**：完整兼容原 EasyPub `config.xml` 与 `ereaders.xml`（Nook、SONY PRS-505、老牛方案等）
-- **MOBI 输出**：可选调用本机 `kindlegen` 顺带生成 MOBI
+- **内置纯 Go MOBI 引擎**：基于逆向分析重写原生 MOBI6 打包器，完整支持 `-c0`（无压缩）、`-c1`（PalmDOC LZ77）、`-c2`（HUFF/CDIC 高压缩）、原生 NCX `INDX` 目录索引、封面/插图 JPEG 自动转码与缩略图生成，**免装 `kindlegen`，Windows / Linux / macOS / ARM64 全平台可用**
 
 ## 平台支持
 
@@ -47,7 +47,7 @@
 
 ### 方式一：直接下载预编译二进制
 
-到 [Releases](https://github.com/buglyz/easypub-mygo/releases) 下载对应平台的产物：
+到 [Releases](https://github.com/buglyz/easypub/releases) 下载对应平台的产物：
 - `easypub-desktop-windows-amd64.exe`（Windows 原生桌面 GUI 版，双击即用）
 - `easypub-linux-amd64` / `easypub-linux-arm64`
 - `easypub-windows-amd64.exe`（Windows 命令行 / WebUI 版）
@@ -137,16 +137,16 @@ Docker（镜像默认启动 WebUI，工作目录 `/data`，支持 `linux/amd64` 
 docker run -d --name easypub -p 8080:8080 \
   -e EASYPUB_TOKEN="$(openssl rand -hex 24)" \
   -v "$PWD/data:/data" --restart unless-stopped \
-  ghcr.io/buglyz/easypub-mygo:edge
+  ghcr.io/buglyz/easypub:edge
 ```
 
 或使用仓库内置的 `docker-compose.yml` 与 `deploy/install.sh`（Linux systemd 一键部署脚本）。
 
-## 配置文件与 MOBI 支持
+## 配置文件与内置 MOBI 引擎
 
 可直接沿用原 EasyPub 的 [`configs/config.xml`](configs/config.xml) 与 [`configs/ereaders.xml`](configs/ereaders.xml)。
 
-若需顺带输出 MOBI，将 `kindlegen_v2.9.exe`（或对应平台的 `kindlegen` 可执行文件）放在 `bin/`、源文件同目录或系统 `PATH` 中（或在桌面端「偏好设置」中手动指定路径），开启 MOBI 选项即可自动调用。
+开启 `--mobi`（或桌面端「偏好设置」→ 开启 MOBI 输出）后，默认直接使用内置纯 Go MOBI6 引擎（零外部依赖，支持 `-c0` / `-c1` PalmDOC LZ77 / `-c2` HUFF/CDIC，跨平台含 ARM64 与 Docker 容器均可直接产出 `.mobi`）。
 
 ## 与原工具对齐情况
 
@@ -160,7 +160,7 @@ docker run -d --name easypub -p 8080:8080 \
 ## 目录结构
 
 ```text
-easypub-mygo/
+easypub/
 ├── cmd/
 │   ├── easypub/              CLI 入口（单本 / 批量目录 / WebUI serve）
 │   └── easypub-desktop/      MyGo + Onevra 原生桌面端入口
@@ -172,7 +172,7 @@ easypub-mygo/
 │   ├── css/                  老牛风格 style.css 模板生成
 │   ├── txt/                  TXT 解析与正则分章
 │   ├── epub/                 EPUB 2.0 打包
-│   ├── mobi/                 外部 kindlegen 调用封装
+│   ├── mobi/                 纯 Go 内置 EPUB → MOBI 引擎（PalmDOC / HUFF-CDIC / INDX / PDB）
 │   ├── util/                 编码探测与文本转义
 │   └── webui/                WebUI 服务（内嵌静态前端）
 ├── configs/                  原版兼容的示例 config.xml / ereaders.xml

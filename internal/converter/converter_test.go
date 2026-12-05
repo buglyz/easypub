@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/buglyz/easypub-mygo/internal/txt"
+	"github.com/buglyz/easypub/internal/txt"
 )
 
 // TestConvert_BasicRoundTrip 验证完整转换路径:TXT → EPUB(结构完整,可读,书名正确)。
