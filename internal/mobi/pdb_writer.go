@@ -134,7 +134,7 @@ func buildMOBIFile(book *epubBook, flat *flattenedBook, compress int, outPath st
 		pubDate = time.Now().UTC().Format("2006-01-02")
 	}
 	exthEntries = append(exthEntries, exthEntry{Type: 106, Data: []byte(pubDate)})
-	exthEntries = append(exthEntries, exthEntry{Type: 109, Data: []byte("Created with easypub")})
+	exthEntries = append(exthEntries, exthEntry{Type: 109, Data: []byte("Created with easypub-mygo")})
 	if flat.TextOffset > 0 {
 		exthEntries = append(exthEntries, exthEntry{Type: 116, Data: u32Bytes(uint32(flat.TextOffset))})
 	}

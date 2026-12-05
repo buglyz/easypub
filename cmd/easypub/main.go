@@ -24,9 +24,9 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/buglyz/easypub/internal/batch"
-	"github.com/buglyz/easypub/internal/converter"
-	"github.com/buglyz/easypub/internal/webui"
+	"github.com/buglyz/easypub-mygo/internal/batch"
+	"github.com/buglyz/easypub-mygo/internal/converter"
+	"github.com/buglyz/easypub-mygo/internal/webui"
 )
 
 // version 通过 -ldflags "-X main.version=..." 注入，默认 dev。

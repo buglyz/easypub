@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/buglyz/easypub/internal/txt"
-	"github.com/buglyz/easypub/internal/util"
+	"github.com/buglyz/easypub-mygo/internal/txt"
+	"github.com/buglyz/easypub-mygo/internal/util"
 )
 
 // 与样例 EasyPub v1.50 输出严格对齐的 XHTML 头部。

@@ -1,4 +1,4 @@
-# Makefile for easypub
+# Makefile for easypub-mygo
 # 用法:
 #   make            # 默认构建当前平台二进制到 bin/
 #   make all        # 构建 linux/windows/darwin 五平台到 dist/

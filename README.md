@@ -1,8 +1,8 @@
-# easypub
+# easypub-mygo
 
-![CI](https://github.com/buglyz/easypub/actions/workflows/ci.yml/badge.svg)
-![Release](https://github.com/buglyz/easypub/actions/workflows/release.yml/badge.svg)
-![Docker](https://github.com/buglyz/easypub/actions/workflows/docker.yml/badge.svg)
+![CI](https://github.com/buglyz/easypub-mygo/actions/workflows/ci.yml/badge.svg)
+![Release](https://github.com/buglyz/easypub-mygo/actions/workflows/release.yml/badge.svg)
+![Docker](https://github.com/buglyz/easypub-mygo/actions/workflows/docker.yml/badge.svg)
 
 将 TXT 转换为 EPUB 2.0 的现代工具，用 Go 重写自经典工具 [EasyPub](http://sourceforge.net/projects/easypub/)（v1.50），桌面端基于 **[MyGo](https://github.com/egoist/mygo) + [Onevra](https://github.com/oneo-me/onevra)** 纯 Go GPU 原生渲染打造。
 
@@ -47,7 +47,7 @@
 
 ### 方式一：直接下载预编译二进制
 
-到 [Releases](https://github.com/buglyz/easypub/releases) 下载对应平台的产物：
+到 [Releases](https://github.com/buglyz/easypub-mygo/releases) 下载对应平台的产物：
 - `easypub-desktop-windows-amd64.exe`（Windows 原生桌面 GUI 版，双击即用）
 - `easypub-linux-amd64` / `easypub-linux-arm64`
 - `easypub-windows-amd64.exe`（Windows 命令行 / WebUI 版）
@@ -137,7 +137,7 @@ Docker（镜像默认启动 WebUI，工作目录 `/data`，支持 `linux/amd64` 
 docker run -d --name easypub -p 8080:8080 \
   -e EASYPUB_TOKEN="$(openssl rand -hex 24)" \
   -v "$PWD/data:/data" --restart unless-stopped \
-  ghcr.io/buglyz/easypub:edge
+  ghcr.io/buglyz/easypub-mygo:edge
 ```
 
 或使用仓库内置的 `docker-compose.yml` 与 `deploy/install.sh`（Linux systemd 一键部署脚本）。

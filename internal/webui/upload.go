@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/buglyz/easypub/internal/util"
+	"github.com/buglyz/easypub-mygo/internal/util"
 )
 
 // maxMultipartMemory 是 multipart 解析的内存阈值(16MB)；超过部分暂存临时文件并在返回时清理。

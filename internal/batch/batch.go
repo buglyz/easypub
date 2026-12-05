@@ -14,7 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/buglyz/easypub/internal/converter"
+	"github.com/buglyz/easypub-mygo/internal/converter"
 )
 
 // Options 描述一次批量转换。

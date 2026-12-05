@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/buglyz/easypub/internal/config"
+	"github.com/buglyz/easypub-mygo/internal/config"
 )
 
 // ResolveWorkDir 自动定位配置文件基准目录（优先可执行文件同级，其次当前目录及 configs/）。

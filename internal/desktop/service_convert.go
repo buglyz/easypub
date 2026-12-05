@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/buglyz/easypub/internal/batch"
-	"github.com/buglyz/easypub/internal/converter"
-	"github.com/buglyz/easypub/internal/txt"
+	"github.com/buglyz/easypub-mygo/internal/batch"
+	"github.com/buglyz/easypub-mygo/internal/converter"
+	"github.com/buglyz/easypub-mygo/internal/txt"
 )
 
 // ConvertCurrent 将当前加载的 TXT（结合章节管理器中的编辑结果）生成 EPUB/MOBI。

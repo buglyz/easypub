@@ -15,10 +15,10 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/buglyz/easypub/internal/converter"
-	"github.com/buglyz/easypub/internal/epub"
-	"github.com/buglyz/easypub/internal/txt"
-	"github.com/buglyz/easypub/internal/util"
+	"github.com/buglyz/easypub-mygo/internal/converter"
+	"github.com/buglyz/easypub-mygo/internal/epub"
+	"github.com/buglyz/easypub-mygo/internal/txt"
+	"github.com/buglyz/easypub-mygo/internal/util"
 	_ "golang.org/x/image/webp"
 )
 
